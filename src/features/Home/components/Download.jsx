@@ -202,12 +202,13 @@ const Download = () => {
         /* Left column */
         .copy-col {
           display: flex; flex-direction: column;
-          align-items: flex-start; gap: 0;
+          align-items: flex-start; justify-content: center; gap: 0;
+          height: 100%;
         }
 
         .ad-heading {
           font-family: 'Syne', sans-serif;
-          font-size: clamp(3rem, 4.5vw, 5.5rem);
+          font-size: clamp(3rem, 4.3vw, 5.5rem);
           font-weight: 800; line-height: 1.0; letter-spacing: -0.03em;
           margin: 0 0 24px;
           background: linear-gradient(180deg,
@@ -222,8 +223,8 @@ const Download = () => {
         }
 
         .ad-sub {
-          font-family: 'Jost', sans-serif; font-size: 1rem; line-height: 1.85;
-          color: rgba(155,192,187,0.72); max-width: 420px; font-weight: 300;
+          font-family: 'Jost', sans-serif; font-size: 1.2rem; line-height: 1.85;
+          color: rgba(155,192,187,0.72); max-width: 420px; font-weight: 500;
           letter-spacing: 0.015em; margin: 0 0 40px; text-align: left;
         }
 
@@ -276,11 +277,7 @@ const Download = () => {
           border-radius: 3rem; overflow: visible;
           transition: transform 0.5s cubic-bezier(0.34,1.4,0.64,1), box-shadow 0.4s ease;
         }
-        .phone-card:hover {
-          transform: translateY(-16px) scale(1.06) rotate(0deg) !important;
-          z-index: 20 !important;
-          animation-play-state: paused !important;
-        }
+
 
         /* Hero-style bezel */
         .phone-bezel {
@@ -371,7 +368,7 @@ const Download = () => {
         .mv-photo {
           position: absolute; inset: 0; width: 100%; height: 100%;
           object-fit: cover; object-position: top; z-index: 0;
-          border-radius: 2.5rem; display: block;
+          display: block;
         }
         .mv-overlay { display: none; }
         .mv-orb     { display: none; }
@@ -428,6 +425,19 @@ const Download = () => {
           .phone-bezel { border-radius: 2rem; }
           .phone-screen { border-radius: 1.6rem; }
           .phone-island { width: 60px; height: 20px; top: calc(5px + 3px); }
+
+          .copy-col {
+            align-items: center;
+          }
+          .ad-heading {
+            text-align: center;
+          }
+          .ad-sub {
+            text-align: center;
+          }
+          .dl-buttons {
+            justify-content: center;
+          }
 
           @keyframes fl-left {
             0%,100% { transform: rotate(-10deg) translateX(-112px) translateY(26px); }

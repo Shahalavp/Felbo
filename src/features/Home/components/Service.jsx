@@ -175,23 +175,30 @@ export default function Service() {
 
   useEffect(() => () => clearInterval(intervalRef.current), []);
 
-  // ── Heading letter builder — slightly smaller font (5rem cap vs 6.5rem) ───
+  // ── Heading letter builder — LARGE intro size, About.jsx color ─────────
   const buildHeadingLetters = (container, text) => {
     container.innerHTML = "";
+    container.style.perspective = "800px";
+    container.style.perspectiveOrigin = "50% 50%";
+    // "Our Services" = 12 chars. At 5vw each char ≈ 60px on 1200px screen.
+    // Use white-space:nowrap on container to guarantee one line, size by vw.
+    container.style.whiteSpace = "nowrap";
     return Array.from(text).map((ch) => {
       const span = document.createElement("span");
       if (ch === " ") {
-        span.style.cssText = `display:inline-block;width:0.3em;opacity:0;`;
+        span.style.cssText = `display:inline-block;width:0.3em;opacity:0;font-size:clamp(2rem,5vw,4.5rem);`;
         span.textContent   = "\u00A0";
       } else {
         span.style.cssText = `
           display:inline-block;
-          font-size:clamp(2.4rem,5.5vw,5rem);
+          font-family:'Syne',sans-serif;
+          font-size:clamp(2rem,5vw,4.5rem);
           font-weight:800;letter-spacing:-0.04em;line-height:1.1;
-          text-transform:uppercase;opacity:0;
-          transform:translateY(60px) rotateX(-45deg);
+          opacity:0;
+          transform:translateY(70px) rotateX(-45deg);
           will-change:transform,opacity;
-          background:linear-gradient(135deg,#4ECDC4 0%,#a8f0eb 40%,#ffffff 100%);
+          backface-visibility:hidden;
+          background:linear-gradient(180deg,#ffffff 0%,rgba(255,255,255,0.38) 100%);
           -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
         `;
         span.textContent = ch;
@@ -204,11 +211,13 @@ export default function Service() {
   // ── Sub letter builder ────────────────────────────────────────────────────
   const buildSubLetters = (container, text) => {
     container.innerHTML = "";
+    container.style.perspective = "500px";
+    container.style.perspectiveOrigin = "50% 50%";
     const animated = [];
     Array.from(text).forEach((ch) => {
       if (ch === " ") {
         const gap = document.createElement("span");
-        gap.style.cssText = "display:inline-block;width:0.28em;";
+        gap.style.cssText = "display:inline-block;width:0.38em;flex-shrink:0;";
         container.appendChild(gap);
         animated.push(null);
         return;
@@ -223,7 +232,9 @@ export default function Service() {
         display:inline-block;opacity:0;
         transform:translateY(16px) rotateX(-30deg);
         will-change:transform,opacity;color:rgba(255,255,255,0.62);
-        font-size:inherit;
+        font-size:clamp(1rem,2vw,1.4rem);
+        font-family:'Syne',sans-serif;
+        backface-visibility:hidden;
       `;
       live.textContent = ch;
       wrap.appendChild(ghost);
@@ -234,54 +245,75 @@ export default function Service() {
     return animated.filter(Boolean);
   };
 
-  // ── Phase 3: slide heading from true center → just below sticky navbar ───
+  // ── Phase 3: shrink heading, slide to top, reveal card stage ───────────
   const slideToTop = useCallback(() => {
     const outer   = outerRef.current;
     const section = sectionRef.current;
-    if (!outer || !section) return;
+    const stage   = stageRef.current;
+    if (!outer || !section || !stage) return;
 
-    // Measure real positions — works at any viewport size
-    const outerRect   = outer.getBoundingClientRect();
-    const sectionRect = section.getBoundingClientRect();
+    const isMobile  = window.innerWidth <= 640;
+    const isTablet  = window.innerWidth <= 900 && window.innerWidth > 640;
+    const headingEl = headingRef.current;
 
-    // Where the section's top is right now, relative to the outer wrapper
-    const currentTopInOuter = sectionRect.top - outerRect.top;
+    // Step A: shrink heading spans to final small size (matches About.jsx)
+    if (headingEl) {
+      headingEl.style.whiteSpace = "normal"; // allow wrap once small
+      const smallSize = isMobile ? "clamp(1.6rem,6.5vw,2.4rem)"
+                      : isTablet ? "clamp(1.6rem,4vw,2.8rem)"
+                      :            "clamp(1.8rem,4.5vw,4rem)";
+      Array.from(headingEl.children).forEach((span) => {
+        span.style.transition = "font-size 0.6s cubic-bezier(0.16,1,0.3,1), letter-spacing 0.6s cubic-bezier(0.16,1,0.3,1)";
+        span.style.fontSize      = smallSize;
+        span.style.letterSpacing = "-0.04em";
+      });
+    }
 
-    // Where we want it to land: NAVBAR_H + comfortable gap from outer top
-    const targetTopInOuter = NAVBAR_H + 28;
+    // Step B: wait for font shrink, then slide up
+    setTimeout(() => {
+      const outerRect          = outer.getBoundingClientRect();
+      const sectionRect        = section.getBoundingClientRect();
+      const currentTopInOuter  = sectionRect.top - outerRect.top;
+      const topGap             = isMobile ? 16 : 28;
+      const targetTopInOuter   = NAVBAR_H + topGap;
+      const delta              = currentTopInOuter - targetTopInOuter;
 
-    // Distance to travel (negative = move up)
-    const delta = currentTopInOuter - targetTopInOuter;
+      section.style.transformOrigin = "top center";
 
-    // Scale heading down to a compact "label" size
-    const scaleTo = 0.5;
-    section.style.transformOrigin = "top center";
+      let start = null;
+      const frame = (ts) => {
+        if (!start) start = ts;
+        const raw = Math.min((ts - start) / 780, 1);
+        const p   = easeInOutQuad(raw);
+        section.style.transform = `translateY(${-(delta * p)}px)`;
+        if (raw < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          const sectionH  = section.getBoundingClientRect().height;
+          const cardGap   = isMobile ? 36 : isTablet ? 32 : 48;
 
-    let start = null;
-    const frame = (ts) => {
-      if (!start) start = ts;
-      const raw = Math.min((ts - start) / 900, 1);
-      const p   = easeInOutQuad(raw);
-      section.style.transform = `translateY(${-(delta * p)}px) scale(${1 + (scaleTo - 1) * p})`;
-      if (raw < 1) {
-        requestAnimationFrame(frame);
-      } else {
-        // Lock: switch outer from justify-center → flex-start so section stays pinned
-        outer.style.justifyContent    = "flex-start";
-        outer.style.paddingTop        = `${targetTopInOuter}px`;
-        section.style.transform       = `scale(${scaleTo})`;
-        section.style.transformOrigin = "top center";
-        // Reveal card stage
-        const stage = stageRef.current;
-        if (stage) {
-          stage.style.transition = "opacity 0.48s ease, transform 0.48s ease";
+          // Lock heading to top — but NEVER shrink the outer container
+          outer.style.justifyContent = "flex-start";
+          outer.style.paddingTop     = `${targetTopInOuter}px`;
+          outer.style.alignItems     = "center";
+          outer.style.textAlign      = "center";
+          // Keep minHeight at 100vh so the component never collapses
+          outer.style.minHeight      = "100vh";
+          section.style.transform    = "none";
+          section.style.marginTop    = "0";
+
+          // Gap between heading block and card stage
+          stage.style.marginTop = `${cardGap}px`;
+
+          // Reveal card
+          stage.style.transition = "opacity 0.42s ease, transform 0.42s cubic-bezier(0.16,1,0.3,1)";
           stage.style.opacity    = "1";
           stage.style.transform  = "translateY(0)";
+          setTimeout(startStack, 220);
         }
-        setTimeout(startStack, 280);
-      }
-    };
-    setTimeout(() => requestAnimationFrame(frame), 120);
+      };
+      requestAnimationFrame(frame);
+    }, 280);
   }, [startStack]);
 
   // ── Phase 2: subheading letters — faster stagger & duration ─────────────
@@ -301,7 +333,7 @@ export default function Service() {
     };
     setTimeout(() => requestAnimationFrame(cf), 50);
 
-    // Letter stagger 18ms, duration 260ms (was 32ms / 380ms)
+    // Letter stagger 10ms, duration 220ms — snappy without feeling rushed
     const letters = buildSubLetters(
       subTextEl,
       "Your Standards are High, So are Ours. Meet the team that turns your vision into reality."
@@ -309,8 +341,8 @@ export default function Service() {
     letters.forEach((el, i) =>
       animEl(
         el,
-        100 + i * 18,
-        260,
+        60 + i * 10,
+        220,
         16,
         easeInOutQuad,
         i === letters.length - 1 ? slideToTop : undefined
@@ -340,12 +372,12 @@ export default function Service() {
       } else {
         section.style.transform = "translateY(0)";
         section.style.opacity   = "1";
-        // Letter stagger 40ms, duration 360ms (was 68ms / 520ms)
-        const letters = buildHeadingLetters(heading, "OUR SERVICES");
+        // Letter stagger 28ms, duration 360ms
+        const letters = buildHeadingLetters(heading, "Our Services");
         letters.forEach((el, i) =>
           animEl(
             el,
-            80 + i * 40,
+            60 + i * 28,
             360,
             60,
             easeOutBack,
@@ -394,11 +426,12 @@ export default function Service() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",   // JS flips this to flex-start after slide
-        padding: "0 clamp(1rem, 4vw, 2.5rem)",
+        padding: "clamp(4rem, 8vw, 7rem) clamp(1rem, 5vw, 3rem) clamp(2rem, 4vw, 3rem)",
         fontFamily: "'Syne', sans-serif",
         boxSizing: "border-box",
         overflow: "hidden",
         position: "relative",
+        textAlign: "center",
       }}
     >
       <style>{`
@@ -415,6 +448,7 @@ export default function Service() {
           background-size: 64px 64px;
           pointer-events: none;
           z-index: 0;
+          font-family: 'Syne', sans-serif;
         }
 
         /* ── Radial glow — mirrors Download.jsx .ad-bg-radial ──────── */
@@ -446,19 +480,29 @@ export default function Service() {
           flex-direction: column;
           align-items: center;
           width: 100%;
+          max-width: 900px;
+          margin-left: auto;
+          margin-right: auto;
           transform-origin: top center;
           position: relative;
           z-index: 2;
+          font-family: 'Syne', sans-serif;
+          text-align: center;
+          perspective: 800px;
+          perspective-origin: 50% 50%;
+          margin-bottom: 50px;
         }
 
         /* ── Card stage ────────────────────────────────────────────── */
         .ss-stage {
           position: relative;
           width: 100%;
-          max-width: min(860px, calc(100vw - 2rem));
-          height: 320px;
-          margin-top: clamp(1rem, 2.5vw, 1.8rem);
-          margin-bottom: clamp(2.5rem, 5vw, 4rem);
+          max-width: min(900px, calc(100vw - 3rem));
+          height: 290px;
+          margin-top: 0;
+          margin-bottom: 0;
+          margin-left: auto;
+          margin-right: auto;
           opacity: 0;
           transform: translateY(40px);
           z-index: 2;
@@ -491,10 +535,18 @@ export default function Service() {
           min-width: 0;
           display: flex;
           flex-direction: column;
-          justify-content: space-between;
+          justify-content: center;
+          gap: 20px;
           padding: clamp(18px, 3.5vw, 44px);
           position: relative;
           z-index: 1;
+        }
+
+        /* Title+desc wrapper — centered block */
+        .ss-card-body {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
         }
 
         /* Right photo */
@@ -508,7 +560,7 @@ export default function Service() {
           height: 100%;
           object-fit: cover;
           display: block;
-          filter: brightness(0.78) saturate(0.75);
+          filter: brightness(0.92) saturate(0.85);
         }
         .ss-card-photo::before {
           content: '';
@@ -594,62 +646,74 @@ export default function Service() {
           filter: drop-shadow(0 0 5px rgba(78,205,196,0.32));
         }
 
-        /* ─── Tablet ──────────────────────────────────────────────── */
-        @media (max-width: 900px) {
-          .ss-stage      { height: 292px; max-width: 100%; }
-          .ss-card-photo { flex: 0 0 36%; }
-          .ss-title      { font-size: clamp(1.1rem, 2.8vw, 1.85rem); }
-          .ss-desc       { font-size: clamp(0.72rem, 1.3vw, 0.84rem); max-width: 26ch; }
+        /* ─── Large desktop (1200px+) ──────────────────────────────── */
+        @media (min-width: 1200px) {
+          .ss-stage        { max-width: 980px; height: 330px; }
+          .ss-card-content { padding: 48px 52px; }
+          .ss-title        { font-size: 2.6rem; }
+          .ss-desc         { font-size: 0.95rem; max-width: 32ch; }
         }
 
-        /* ─── Mobile ──────────────────────────────────────────────── */
+        /* ─── Standard desktop (901px–1199px) ────────────────────── */
+        @media (max-width: 1199px) and (min-width: 901px) {
+          .ss-stage        { height: 275px; max-width: calc(100vw - 4rem); }
+          .ss-card-photo   { flex: 0 0 40%; }
+          .ss-card-content { padding: clamp(20px, 3.5vw, 40px); }
+          .ss-title        { font-size: clamp(1.3rem, 2.6vw, 2.1rem); }
+          .ss-desc         { font-size: clamp(0.75rem, 1.1vw, 0.88rem); max-width: 28ch; }
+        }
+
+        /* ─── Tablet portrait (641px–900px) ───────────────────────── */
+        @media (max-width: 900px) and (min-width: 641px) {
+          .ss-stage        { height: 265px; max-width: calc(100vw - 3rem); }
+          .ss-card-photo   { flex: 0 0 38%; }
+          .ss-card-content { padding: clamp(18px, 3vw, 32px); gap: 14px; }
+          .ss-title        { font-size: clamp(1.1rem, 2.8vw, 1.85rem); }
+          .ss-desc         { font-size: clamp(0.72rem, 1.3vw, 0.84rem); max-width: 26ch; }
+        }
+
+        /* ─── Mobile (≤640px) ─────────────────────────────────────── */
         @media (max-width: 640px) {
-          /* Heading fully responsive on mobile */
-          .svc-heading-block h1 span {
-            font-size: clamp(1.5rem, 5vw, 2.7rem) !important;
-            letter-spacing: -0.03em !important;
-          }
-          /* Subheading wraps naturally, no overflow */
           .svc-heading-block p {
             white-space: normal !important;
             flex-wrap: wrap !important;
-            font-size: clamp(1rem, 3.4vw, 0.95rem) !important;
+            font-size: clamp(0.78rem, 3.2vw, 0.92rem) !important;
             letter-spacing: 0.01em !important;
-            text-align: center;
-            padding: 0 0.4rem !important;
-            line-height: 1.55 !important;
+            text-align: center !important;
+            padding: 0 1rem !important;
+            line-height: 1.65 !important;
           }
           .ss-stage {
-            height: 420px;
-            margin-top: 1.2rem;
-            margin-bottom: 2.5rem;
+            height: 370px;
             max-width: calc(100vw - 2rem);
           }
           .ss-card {
             flex-direction: column;
             border-radius: 22px;
           }
-          /* Image on TOP, takes upper 55% */
           .ss-card-photo {
-            flex: 0 0 55%;
+            flex: 0 0 50%;
             order: -1;
             width: 100%;
             border-radius: 0;
           }
           .ss-card-photo img {
-            filter: brightness(0.82) saturate(0.75);
+            filter: brightness(0.90) saturate(0.82);
           }
           .ss-card-photo::before {
-            background: linear-gradient(to bottom, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.10) 60%, rgba(0,0,0,0.55) 100%);
+            background: linear-gradient(to bottom, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.06) 50%, rgba(0,0,0,0.58) 100%);
           }
-          /* Content on bottom */
           .ss-card-content {
             flex: 1 1 0;
             padding: 14px 18px 16px;
             gap: 8px;
             justify-content: space-between;
           }
-          .ss-title { font-size: clamp(1.05rem, 4vw, 1.4rem); }
+          .ss-card-body { gap: 6px; }
+          .ss-title {
+            font-size: clamp(1.05rem, 4.2vw, 1.4rem);
+            letter-spacing: -0.015em;
+          }
           .ss-desc {
             font-size: 0.78rem;
             max-width: 100%;
@@ -657,24 +721,29 @@ export default function Service() {
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            color: rgba(255,255,255,0.55);
+            color: rgba(255,255,255,0.52);
+            line-height: 1.6;
           }
-          .ss-tag  { font-size: 9px; padding: 4px 11px; }
-          .ss-icon { font-size: 15px; }
-          .ss-num  { right: auto; left: 50%; transform: translateX(-50%); bottom: -5px; font-size: 60px; }
+          .ss-tag   { font-size: 9px; padding: 4px 11px; }
+          .ss-icon  { font-size: 15px; }
+          .ss-num   { right: auto; left: 50%; transform: translateX(-50%); bottom: -6px; font-size: 60px; }
+          .ss-dots  { gap: 5px; }
         }
 
-        /* ─── Small mobile ────────────────────────────────────────── */
+        /* ─── Small mobile (≤420px) ───────────────────────────────── */
         @media (max-width: 420px) {
-          .ss-stage        { height: 380px; }
+          .ss-stage        { height: 340px; max-width: calc(100vw - 1.5rem); }
           .ss-card-photo   { flex: 0 0 52%; }
-          .ss-card-content { padding: 10px 14px 13px; }
+          .ss-card-content { padding: 10px 14px 13px; gap: 6px; }
+          .ss-title        { font-size: clamp(1rem, 4.8vw, 1.3rem); }
           .ss-num          { font-size: 48px; }
         }
 
+        /* ─── Very small (≤340px) ─────────────────────────────────── */
         @media (max-width: 340px) {
-          .ss-stage { height: 340px; }
+          .ss-stage      { height: 305px; }
           .ss-card-photo { flex: 0 0 48%; }
+          .ss-title      { font-size: 1rem; }
         }
 
         /* ─── Scrollbar ───────────────────────────────────────────── */
@@ -692,13 +761,17 @@ export default function Service() {
           ref={headingRef}
           style={{
             display: "flex",
-            flexWrap: "wrap",
+            flexWrap: "nowrap",
+            whiteSpace: "nowrap",
             justifyContent: "center",
-            margin: 0,
+            width: "100%",
+            textAlign: "center",
+            margin: "0 auto",
             padding: 0,
-            marginBottom: "1.5rem",
+            marginBottom: "1rem",
             letterSpacing: "-0.04em",
-            fontSize: "clamp(2.4rem, 5.5vw, 5rem)",
+            fontSize: "clamp(2rem,5vw,4.5rem)",
+            fontFamily: "'Syne', sans-serif",
             fontWeight: 800,
             lineHeight: 1.1,
           }}
@@ -707,25 +780,28 @@ export default function Service() {
           ref={subRef}
           style={{
             width: "100%",
-            maxWidth: "46rem",
+            maxWidth: "52rem",
             textAlign: "center",
             opacity: 0,
             transform: "translateY(20px)",
+            margin: "0 auto",
           }}
         >
           <p
             ref={subTextRef}
             style={{
               display: "flex",
-              flexWrap: "nowrap",
-              whiteSpace: "nowrap",
+              flexWrap: "wrap",
+              whiteSpace: "normal",
               justifyContent: "center",
               margin: 0,
-              padding: "0.4rem",
-              fontSize: "clamp(0.95rem, 1.9vw, 1.52rem)",
-              fontWeight: 600,
-              lineHeight: 1.6,
-              letterSpacing: "0.08em",
+              padding: "0 0.5rem",
+              fontSize: "clamp(0.8rem, 1.4vw, 1.1rem)",
+              fontWeight: 400,
+              lineHeight: 1.65,
+              letterSpacing: "0.02em",
+              textAlign: "center",
+              color: "rgba(255,255,255,0.55)",
             }}
           />
         </div>
@@ -745,7 +821,7 @@ export default function Service() {
                 <span className="ss-icon">{card.icon}</span>
                 <span className="ss-tag">{card.tag}</span>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="ss-card-body">
                 <h2 className="ss-title">{card.title}</h2>
                 <p className="ss-desc">{card.description}</p>
               </div>

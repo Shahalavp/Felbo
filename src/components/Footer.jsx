@@ -25,7 +25,15 @@ const socials = [
 
 const navSections = [
   { title: "COMPANY",      links: ["Home", "Feature","Download", "Contact Us"] },
-  { title: "LEGAL",  links: ["User Terms","Vendor Terms","User Privacy","Vender Privacy"] },
+  {
+    title: "LEGAL",
+    links: [
+      { text: "User Terms",     href: "/UserTerms" },
+      { text: "Vendor Terms",   href: "/VendorTerms" },
+      { text: "User Privacy",   href: "/UserPrivacy" },
+      { text: "Vendor Privacy", href: "/VendorPrivacy" },
+    ],
+  },
 ];
 
 const contactItems = [
@@ -59,10 +67,10 @@ function FadeUp({ children, delay = 0 }) {
 }
 
 /* ─── Animated nav link ─── */
-function NavLink({ children, pulse }) {
+function NavLink({ children, pulse, href = "#" }) {
   const [hov, setHov] = useState(false);
   return (
-    <a href="#"
+    <a href={href}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
@@ -126,7 +134,8 @@ function Accordion({ title, links }) {
           {links.map((link, i) => {
             const text  = typeof link === "string" ? link : link.text;
             const pulse = typeof link === "object" && link.pulse;
-            return <li key={i}><NavLink pulse={pulse}>{text}</NavLink></li>;
+            const href  = typeof link === "object" && link.href ? link.href : "#";
+            return <li key={i}><NavLink pulse={pulse} href={href}>{text}</NavLink></li>;
           })}
         </ul>
       </div>
@@ -153,9 +162,9 @@ export default function Footer() {
 
   return (
     /* Updated gradient: #000000 dominates (0%→40% and 75%→100%), #083F3F is a subtle mid-accent only */
-    <div style={{ background:"linear-gradient(160deg,#000000 0%,#000000 40%,#083F3F 60%,#000000 75%,#000000 100%)", display:"flex", flexDirection:"column" }}>
+    <div style={{ background:"linear-gradient(160deg,#000000 0%,#000000 40%,#083F3F 60%,#000000 75%,#000000 100%)", display:"flex", flexDirection:"column", margin:0, padding:0 }}>
 
-      <footer style={{ width:"100%", position:"relative", overflow:"hidden" }}>
+      <footer style={{ width:"100%", position:"relative", overflow:"hidden", margin:0, padding:0, boxSizing:"border-box" }}>
 
         {/* Ambient glow blobs */}
         <div aria-hidden style={{ position:"absolute", inset:0, pointerEvents:"none", zIndex:0 }}>
@@ -166,7 +175,7 @@ export default function Footer() {
         {/* Top accent line */}
         <div style={{ height:1, background:"linear-gradient(90deg,transparent,#0d9488 50%,transparent)" }} />
 
-        <div style={{ maxWidth:1200, margin:"0 auto", padding: mobile ? "2.5rem 1.25rem 0.75rem" : "3.5rem 2rem 0.75rem", position:"relative", zIndex:1 }}>
+        <div style={{ maxWidth:1200, margin:"0 auto", padding: mobile ? "2.5rem 1.25rem 0" : "3.5rem 2rem 0", position:"relative", zIndex:1 }}>
 
           {mobile ? (
             /* ══ MOBILE ══ */
@@ -181,7 +190,7 @@ export default function Footer() {
                       style={{
                         width: 36,
                         height: 36,
-                        borderRadius: "50%",
+                        borderRadius: "15%",
                         objectFit: "cover",
                         boxShadow: "0 0 18px rgba(13,148,136,0.4)",
                         border: "1.5px solid rgba(13,148,136,0.5)",
@@ -220,7 +229,7 @@ export default function Footer() {
             </>
           ) : (
             /* ══ DESKTOP ══ */
-            <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr 1fr 1.5fr", gap:"2.5rem" }}>
+            <div style={{ display:"grid", gridTemplateColumns:"2.2fr 1fr 1fr 1.5fr", gap:"3rem", alignItems:"start" }}>
 
               <FadeUp delay={0}>
                 <div>
@@ -232,7 +241,7 @@ export default function Footer() {
                       style={{
                         width: 38,
                         height: 38,
-                        borderRadius: "50%",
+                        borderRadius: "15%",
                         objectFit: "cover",
                         boxShadow: "0 0 20px rgba(13,148,136,0.45)",
                         border: "1.5px solid rgba(13,148,136,0.5)",
@@ -256,7 +265,8 @@ export default function Footer() {
                     {section.links.map((link, li) => {
                       const text  = typeof link === "string" ? link : link.text;
                       const pulse = typeof link === "object" && link.pulse;
-                      return <li key={li}><NavLink pulse={pulse}>{text}</NavLink></li>;
+                      const href  = typeof link === "object" && link.href ? link.href : "#";
+                      return <li key={li}><NavLink pulse={pulse} href={href}>{text}</NavLink></li>;
                     })}
                   </ul>
                 </FadeUp>
@@ -281,10 +291,10 @@ export default function Footer() {
 
           {/* bottom bar */}
           <FadeUp delay={420}>
-            <div style={{ marginTop:"1.5rem", height:1, background:"linear-gradient(90deg,transparent,rgba(13,148,136,0.45),transparent)" }} />
-            <div style={{ marginTop:"0.75rem", marginBottom:"0.75rem", display:"flex", flexWrap:"wrap", justifyContent:"space-between", gap:"0.5rem" }}>
-              <span style={{ color:"rgba(255,255,255,0.22)", fontSize:"0.78rem", fontFamily:"sans-serif" }}>All rights reserved.</span>
-              <span style={{ color:"rgba(255,255,255,0.22)", fontSize:"0.78rem", fontFamily:"sans-serif" }}>© 2025 Mvpblocks</span>
+            <div style={{ marginTop:"2rem", height:1, background:"linear-gradient(90deg,transparent,rgba(13,148,136,0.45),transparent)" }} />
+            <div style={{ paddingTop:"1rem", paddingBottom:"1.25rem", display:"flex", flexWrap:"wrap", justifyContent:"space-between", alignItems:"center", gap:"0.5rem" }}>
+              <span style={{ color:"rgba(255,255,255,0.22)", fontSize:"0.78rem", fontFamily:"sans-serif" }}>© 2026 Felbo. All rights reserved.</span>
+              <span style={{ color:"rgba(255,255,255,0.22)", fontSize:"0.78rem", fontFamily:"sans-serif" }}>System Operational</span>
             </div>
           </FadeUp>
 

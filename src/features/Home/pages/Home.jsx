@@ -3,6 +3,7 @@ import Hero from "../components/Hero";
 import Service from "../components/Service";
 import About from "../components/About";
 import Download from "../components/Download";
+import Contact from "../components/Contact";
 
 export default function Home() {
   return (
@@ -11,8 +12,10 @@ export default function Home() {
       <div id="service">
         <Service />
       </div>
-      <About />
+      <div id="about"> 
+        <About /></div>
       <Download />
+      <Contact/>
     </div>
   );
 }

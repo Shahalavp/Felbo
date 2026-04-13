@@ -67,8 +67,8 @@ const STYLES = `
   /* cta heading */
   .ch-cta-h {
     font-family: 'Syne', sans-serif;
-    font-weight: 800; letter-spacing: -0.03em;
-    font-size: clamp(2rem, 5vw, 5rem);
+    font-weight: 750; letter-spacing: -0.02em;
+    font-size: clamp(4rem, 4vw, 5rem);
     background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.35) 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     background-clip: text; transform: translateZ(0);
@@ -155,7 +155,7 @@ const STYLES = `
   /* tactile buttons */
   .ch-btn-a {
     font-family: 'DM Sans', sans-serif;
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; gap: 19px;
     padding: 14px 28px; border-radius: 20px;
     cursor: pointer; border: none;
     background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%);
@@ -170,7 +170,7 @@ const STYLES = `
 
   .ch-btn-g {
     font-family: 'DM Sans', sans-serif;
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; gap: 19px;
     padding: 14px 28px; border-radius: 20px;
     cursor: pointer; border: none;
     background: linear-gradient(180deg, #083F3F 0%, #041f1f 100%);
@@ -183,17 +183,178 @@ const STYLES = `
   .ch-btn-g:hover { transform: translateY(-3px); background: linear-gradient(180deg, #0d5555 0%, #083F3F 100%); }
   .ch-btn-g:active { transform: translateY(1px); background: #041f1f; }
 
-  /* progress ring */
-  .ch-ring {
-    stroke-dasharray: 402;
-    stroke-dashoffset: 402;
-    stroke-linecap: round;
-    transform-origin: center;
-    transform: rotate(-90deg);
-  }
-
   @keyframes ch-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
   .ch-dot { animation: ch-dot 2s ease-in-out infinite; }
+
+  /* ═══════════════════════════════════════════════════
+     GLOBAL PREMIUM BACKGROUND — covers entire hero
+     (tagline section, card section, CTA section, header)
+  ═══════════════════════════════════════════════════ */
+
+  /* ── PREMIUM BACKGROUND ANIMATION ── */
+
+  /* Orb 1: large slow breathe — center-right anchor */
+  @keyframes ch-orb-1 {
+    0%,100% { transform: translate(-50%,-50%) scale(1)    translateX(0px)   translateY(0px);   opacity: 0.55; }
+    35%     { transform: translate(-50%,-50%) scale(1.08) translateX(30px)  translateY(-18px); opacity: 0.65; }
+    70%     { transform: translate(-50%,-50%) scale(0.94) translateX(-20px) translateY(14px);  opacity: 0.48; }
+  }
+
+  /* Orb 2: medium slow drift — top-left anchor */
+  @keyframes ch-orb-2 {
+    0%,100% { transform: translate(-50%,-50%) scale(1)    translateX(0px)   translateY(0px);  opacity: 0.42; }
+    40%     { transform: translate(-50%,-50%) scale(1.12) translateX(-25px) translateY(22px); opacity: 0.55; }
+    75%     { transform: translate(-50%,-50%) scale(0.9)  translateX(18px)  translateY(-10px);opacity: 0.36; }
+  }
+
+  /* Orb 3: accent glow — bottom-center anchor, faster */
+  @keyframes ch-orb-3 {
+    0%,100% { transform: translate(-50%,-50%) scale(1)    translateX(0px)  translateY(0px);  opacity: 0.3; }
+    50%     { transform: translate(-50%,-50%) scale(1.15) translateX(12px) translateY(-30px);opacity: 0.45; }
+  }
+
+  /* Central radial beam — subtle pulse */
+  @keyframes ch-beam-pulse {
+    0%,100% { opacity: 0.12; transform: translate(-50%,-50%) scale(1); }
+    50%     { opacity: 0.22; transform: translate(-50%,-50%) scale(1.06); }
+  }
+
+  /* Grid slow drift — diagonal */
+  @keyframes ch-grid-drift {
+    0%   { background-position: 0px 0px; }
+    100% { background-position: 60px 60px; }
+  }
+
+  /* Horizon line shimmer — single sweep, long pause */
+  @keyframes ch-shimmer {
+    0%,72%  { transform: translateX(-140%) skewX(-10deg); opacity: 0; }
+    74%     { opacity: 1; }
+    96%     { opacity: 0.8; }
+    100%    { transform: translateX(220%)  skewX(-10deg); opacity: 0; }
+  }
+
+  /* Subtle dot twinkle */
+  @keyframes ch-twinkle {
+    0%,100% { opacity: 0; transform: scale(0.5); }
+    50%     { opacity: 1;  transform: scale(1); }
+  }
+
+  /* ── Global bg container ── */
+  .ch-global-bg {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+  }
+
+  /* Central beam — thin conic radial from top-center */
+  .ch-global-beam {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 140vw; height: 140vh;
+    background: conic-gradient(
+      from 260deg at 50% 0%,
+      transparent 0deg,
+      rgba(0,210,180,0.06) 12deg,
+      transparent 24deg
+    );
+    transform: translate(-50%, -50%);
+    animation: ch-beam-pulse 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* Orb 1 — large warm teal, center-right */
+  .ch-global-aurora-1 {
+    position: absolute; top: 38%; left: 62%;
+    width: 72vw; height: 72vw; max-width: 980px; max-height: 980px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+      rgba(0,200,168,0.22) 0%,
+      rgba(8,63,63,0.28)   38%,
+      transparent 70%);
+    filter: blur(72px);
+    animation: ch-orb-1 26s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  /* Orb 2 — cool deep teal, top-left */
+  .ch-global-aurora-2 {
+    position: absolute; top: 12%; left: 8%;
+    width: 58vw; height: 58vw; max-width: 800px; max-height: 800px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+      rgba(4,90,78,0.32)   0%,
+      rgba(0,180,155,0.1)  42%,
+      transparent 72%);
+    filter: blur(88px);
+    animation: ch-orb-2 34s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  /* Orb 3 — accent highlight, bottom-center */
+  .ch-global-aurora-3 {
+    position: absolute; top: 68%; left: 42%;
+    width: 44vw; height: 44vw; max-width: 600px; max-height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+      rgba(0,210,180,0.18) 0%,
+      rgba(8,63,63,0.22)   45%,
+      transparent 72%);
+    filter: blur(60px);
+    animation: ch-orb-3 20s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  /* Subtle dot-grid with slow drift */
+  .ch-global-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-size: 60px 60px;
+    background-image:
+      linear-gradient(to right, rgba(0,210,180,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0,210,180,0.03) 1px, transparent 1px);
+    animation: ch-grid-drift 18s linear infinite;
+    mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 10%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 10%, transparent 82%);
+  }
+
+  /* Single shimmer sweep with long idle pause */
+  .ch-global-shimmer {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .ch-global-shimmer::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg,
+      transparent 0%,
+      rgba(255,255,255,0.022) 42%,
+      rgba(0,210,180,0.045)   50%,
+      rgba(255,255,255,0.022) 58%,
+      transparent 100%);
+    animation: ch-shimmer 10s ease-in-out infinite;
+  }
+
+  /* Static star dots — no rising, just slow twinkle */
+  .ch-global-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 0 4px rgba(0,210,180,0.5);
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .ch-global-particle:nth-child(1)  { width:2px;height:2px; top:14%;left:18%;  animation: ch-twinkle 4.5s ease-in-out infinite; animation-delay:0s;   }
+  .ch-global-particle:nth-child(2)  { width:1.5px;height:1.5px; top:30%;left:72%;  animation: ch-twinkle 6s ease-in-out infinite;   animation-delay:1.2s; }
+  .ch-global-particle:nth-child(3)  { width:2px;height:2px; top:60%;left:88%;  animation: ch-twinkle 5s ease-in-out infinite;   animation-delay:2.4s; }
+  .ch-global-particle:nth-child(4)  { width:1.5px;height:1.5px; top:78%;left:22%;  animation: ch-twinkle 7s ease-in-out infinite;   animation-delay:0.6s; }
+  .ch-global-particle:nth-child(5)  { width:2px;height:2px; top:22%;left:55%;  animation: ch-twinkle 5.5s ease-in-out infinite; animation-delay:3.1s; }
+  .ch-global-particle:nth-child(6)  { width:1.5px;height:1.5px; top:50%;left:6%;   animation: ch-twinkle 8s ease-in-out infinite;   animation-delay:1.8s; }
+  .ch-global-particle:nth-child(7)  { width:2px;height:2px; top:86%;left:48%;  animation: ch-twinkle 6.5s ease-in-out infinite; animation-delay:4s;   }
+  .ch-global-particle:nth-child(8)  { width:1.5px;height:1.5px; top:8%; left:90%;  animation: ch-twinkle 5s ease-in-out infinite;   animation-delay:2s;   }
+
+  /* Edge vignette — tighter, more cinematic */
+  .ch-global-vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background:
+      radial-gradient(ellipse 105% 95% at 50% 50%, transparent 42%, rgba(0,0,0,0.72) 100%),
+      linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, transparent 10%, transparent 90%, rgba(0,0,0,0.28) 100%);
+  }
 
   /* ── premium header ── */
 
@@ -227,11 +388,11 @@ const STYLES = `
   /* Individual nav links inside pill */
   .ch-nav-link {
     position: relative;
-    font-size: 13.5px;
+    font-size: 15.5px;
     font-weight: 500;
     color: rgba(200,220,220,0.75);
     text-decoration: none;
-    padding: 7px 16px;
+    padding: 6px 26px;
     border-radius: 999px;
     transition: color 0.2s, background 0.2s;
     white-space: nowrap;
@@ -247,12 +408,12 @@ const STYLES = `
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.08);
   }
 
-  /* Talk to Us CTA */
+  /* Header Button */
   .ch-nav-cta {
     display: flex; align-items: center; gap: 8px;
     font-family: 'DM Sans', sans-serif;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: 15.5px;
+    font-weight: 550;
     color: #fff;
     background: rgba(255,255,255,0.07);
     border: 1px solid rgba(255,255,255,0.13);
@@ -490,7 +651,7 @@ const eIn      = (t,p=3) => Math.pow(Math.max(0,Math.min(1,t)),p);
 const eInOut   = t => { t=Math.max(0,Math.min(1,t)); return t<.5?2*t*t:-1+(4-2*t)*t; };
 const st       = (el,p) => { if(el) Object.assign(el.style,p); };
 
-const TOTAL_MS = 6200; // full animation duration
+const TOTAL_MS = 7200; // full animation duration — slightly longer for smoothness
 
 export default function Hero({
   brandName      = "Felbo",
@@ -498,7 +659,6 @@ export default function Hero({
   tagline2       = "Mordern Grooming",
   cardHeading    = "Cut, Colour, Care, Perfected.",
   metricValue    = 365,
-  metricLabel    = "Days Sober",
   ctaHeading     = "Elevate your grooming experience",
   ctaDescription = "Discover top-rated stylists, exclusive offers, and seamless booking with Felbo.",
 }) {
@@ -521,7 +681,7 @@ export default function Hero({
   const headerRef     = useRef(null);
   const [activeLink, setActiveLink] = useState("Home");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navLinks = ["Home", "Feature","Download", "Contact"];
+  const navLinks = ["Home", "Service","About", "Download", "Contact"];
 
   /* mouse sheen + phone tilt */
   useEffect(()=>{
@@ -551,16 +711,16 @@ export default function Hero({
     const vw=()=>window.innerWidth, vh=()=>window.innerHeight;
 
     /* initial states */
-    st(t1Ref.current,     {opacity:"0",transform:"translateY(60px) scale(0.85)",filter:"blur(20px)",visibility:"visible"});
-    st(t2Ref.current,     {clipPath:"inset(0 100% 0 0)"});
-    st(cardRef.current,   {transform:`translateY(${vh()+200}px)`,width:`${Math.min(vw()*.92,1100)}px`,height:`${Math.min(vh()*.85,800)}px`,borderRadius:`${Math.min(vw()*.04,40)}px`,opacity:"1"});
-    st(leftRef.current,   {opacity:"0",transform:"translateX(-50px)"});
-    st(rightRef.current,  {opacity:"0",transform:"translateX(50px) scale(0.85)"});
-    st(phoneWrapRef.current,{opacity:"0",transform:"translateY(80px) rotateX(30deg)",visibility:"hidden"});
-    st(badge1Ref.current, {opacity:"0",transform:"translateY(60px) scale(0.7) rotateZ(-8deg)"});
-    st(badge2Ref.current, {opacity:"0",transform:"translateY(60px) scale(0.7) rotateZ(8deg)"});
-    st(ctaRef.current,    {opacity:"0",transform:"scale(0.8)",filter:"blur(30px)",visibility:"hidden"});
-    st(headerRef.current, {opacity:"0",transform:"translateY(-100%)",pointerEvents:"none"});
+    st(t1Ref.current,     {opacity:"0",transform:"translateY(40px) scale(0.9) translateZ(0)",filter:"blur(12px)",visibility:"visible",willChange:"transform,opacity,filter"});
+    st(t2Ref.current,     {clipPath:"inset(0 100% 0 0)",willChange:"clip-path"});
+    st(cardRef.current,   {transform:`translateY(${vh()+200}px) translateZ(0)`,width:`${Math.min(vw()*.92,1100)}px`,height:`${Math.min(vh()*.85,800)}px`,borderRadius:`${Math.min(vw()*.04,40)}px`,opacity:"1",willChange:"transform,width,height,border-radius"});
+    st(leftRef.current,   {opacity:"0",transform:"translateX(-40px) translateZ(0)",willChange:"transform,opacity"});
+    st(rightRef.current,  {opacity:"0",transform:"translateX(40px) scale(0.9) translateZ(0)",willChange:"transform,opacity"});
+    st(phoneWrapRef.current,{opacity:"0",transform:"translateY(60px) rotateX(20deg) translateZ(0)",visibility:"hidden",willChange:"transform,opacity"});
+    st(badge1Ref.current, {opacity:"0",transform:"translateY(40px) scale(0.75) rotateZ(-6deg) translateZ(0)",willChange:"transform,opacity"});
+    st(badge2Ref.current, {opacity:"0",transform:"translateY(40px) scale(0.75) rotateZ(6deg) translateZ(0)",willChange:"transform,opacity"});
+    st(ctaRef.current,    {opacity:"0",transform:"scale(0.88) translateZ(0)",filter:"blur(18px)",visibility:"hidden",willChange:"transform,opacity,filter"});
+    st(headerRef.current, {opacity:"0",transform:"translateY(-100%) translateZ(0)",pointerEvents:"none",willChange:"transform,opacity"});
 
     function seg(raw,a,b){return Math.max(0,Math.min(1,(raw-a)/(b-a)));}
 
@@ -568,22 +728,22 @@ export default function Hero({
       if(!startRef.current) startRef.current=ts;
       const raw=Math.min((ts-startRef.current)/TOTAL_MS,1);
 
-      /* ── P0 0→0.10  tagline1 reveals ── */
-      {const p=eOut(seg(raw,0,.10),4);
-        st(t1Ref.current,{opacity:String(p),transform:`translateY(${lerp(60,0,p)}px) scale(${lerp(.85,1,p)})`,filter:`blur(${lerp(20,0,p)}px)`});}
+      /* ── P0 0→0.12  tagline1 reveals ── */
+      {const p=eOut(seg(raw,0,.12),3);
+        st(t1Ref.current,{opacity:String(p),transform:`translateY(${lerp(40,0,p)}px) scale(${lerp(.9,1,p)}) translateZ(0)`,filter:`blur(${lerp(12,0,p)}px)`});}
 
       /* ── P1 0.06→0.18  tagline2 clip ── */
       {const p=eInOut(seg(raw,.06,.18));
         if(t2Ref.current) t2Ref.current.style.clipPath=`inset(0 ${lerp(100,0,p)}% 0 0)`;}
 
       /* ── P2 0.18→0.30  hero fades, grid dims ── */
-      {const p=seg(raw,.18,.30);
-        st(heroRef.current,{transform:`scale(${lerp(1,1.14,p)})`,filter:`blur(${lerp(0,22,p)}px)`,opacity:String(lerp(1,.08,p))});
+      {const p=eInOut(seg(raw,.18,.30));
+        st(heroRef.current,{transform:`scale(${lerp(1,1.08,p)}) translateZ(0)`,filter:`blur(${lerp(0,14,p)}px)`,opacity:String(lerp(1,.05,p))});
         if(gridRef.current) gridRef.current.style.opacity=String(lerp(.5,.12,p));}
 
-      /* ── P3 0.18→0.32  card rises ── */
-      {const p=eInOut(seg(raw,.18,.32));
-        if(cardRef.current) cardRef.current.style.transform=`translateY(${lerp(vh()+200,0,p)}px)`;}
+      /* ── P3 0.18→0.34  card rises ── */
+      {const p=eInOut(seg(raw,.18,.34));
+        if(cardRef.current) cardRef.current.style.transform=`translateY(${lerp(vh()+200,0,p)}px) translateZ(0)`;}
 
       /* ── P4 0.30→0.42  card expands to fullscreen ── */
       {const p=eInOut(seg(raw,.30,.42));
@@ -594,32 +754,32 @@ export default function Hero({
         }}
 
       /* ── P5 0.40→0.60  phone flies in ── */
-      {const p=eOut(seg(raw,.40,.60),4);
+      {const p=eOut(seg(raw,.40,.60),3);
         if(p>0){
-          st(phoneWrapRef.current,{visibility:"visible",opacity:String(p),transform:`translateY(${lerp(80,0,p)}px) rotateX(${lerp(30,0,p)}deg)`});
+          st(phoneWrapRef.current,{visibility:"visible",opacity:String(p),transform:`translateY(${lerp(60,0,p)}px) rotateX(${lerp(20,0,p)}deg) translateZ(0)`});
         }
         }
 
       /* ── P6 0.48→0.63  badges pop ── */
       {const b1=eOut(seg(raw,.48,.62),3);
-        st(badge1Ref.current,{opacity:String(b1),transform:`translateY(${lerp(60,0,b1)}px) scale(${lerp(.7,1,b1)}) rotateZ(${lerp(-8,0,b1)}deg)`});
+        st(badge1Ref.current,{opacity:String(b1),transform:`translateY(${lerp(40,0,b1)}px) scale(${lerp(.78,1,b1)}) rotateZ(${lerp(-6,0,b1)}deg) translateZ(0)`});
         const b2=eOut(seg(raw,.53,.66),3);
-        st(badge2Ref.current,{opacity:String(b2),transform:`translateY(${lerp(60,0,b2)}px) scale(${lerp(.7,1,b2)}) rotateZ(${lerp(8,0,b2)}deg)`});}
+        st(badge2Ref.current,{opacity:String(b2),transform:`translateY(${lerp(40,0,b2)}px) scale(${lerp(.78,1,b2)}) rotateZ(${lerp(6,0,b2)}deg) translateZ(0)`});}
 
       /* ── P7 0.58→0.74  card text slides in ── */
-      {const lp=eOut(seg(raw,.58,.73),4);
-        st(leftRef.current,{opacity:String(lp),transform:`translateX(${lerp(-50,0,lp)}px)`});
-        const rp=eOut(seg(raw,.60,.75),4);
-        st(rightRef.current,{opacity:String(rp),transform:`translateX(${lerp(50,0,rp)}px) scale(${lerp(.85,1,rp)})`});}
+      {const lp=eOut(seg(raw,.58,.73),3);
+        st(leftRef.current,{opacity:String(lp),transform:`translateX(${lerp(-40,0,lp)}px) translateZ(0)`});
+        const rp=eOut(seg(raw,.60,.75),3);
+        st(rightRef.current,{opacity:String(rp),transform:`translateX(${lerp(40,0,rp)}px) scale(${lerp(.9,1,rp)}) translateZ(0)`});}
 
-      /* ── P8 0.76→0.86  CTA fades in, phone/badges fade out ── */
-      {const cp=eOut(seg(raw,.76,.86),2);
+      /* ── P8 0.76→0.88  CTA fades in, phone/badges fade out ── */
+      {const cp=eOut(seg(raw,.76,.88),2);
         if(cp>0){
           if(heroRef.current) heroRef.current.style.visibility="hidden";
-          st(ctaRef.current,{visibility:"visible",opacity:String(cp),transform:`scale(${lerp(.8,1,cp)})`,filter:`blur(${lerp(30,0,cp)}px)`});
-          const fp=eIn(seg(raw,.78,.86));
+          st(ctaRef.current,{visibility:"visible",opacity:String(cp),transform:`scale(${lerp(.9,1,cp)}) translateZ(0)`,filter:`blur(${lerp(18,0,cp)}px)`});
+          const fp=eIn(seg(raw,.78,.88));
           [phoneWrapRef.current,badge1Ref.current,badge2Ref.current,leftRef.current,rightRef.current]
-            .forEach(el=>st(el,{opacity:String(1-fp),transform:`translateY(${lerp(0,-28,fp)}px) scale(${lerp(1,.9,fp)})`}));
+            .forEach(el=>st(el,{opacity:String(1-fp),transform:`translateY(${lerp(0,-20,fp)}px) scale(${lerp(1,.93,fp)}) translateZ(0)`}));
         }else{
           st(ctaRef.current,{visibility:"hidden",opacity:"0"});}}
 
@@ -633,7 +793,7 @@ export default function Hero({
 
       /* ── P10 0.95→1.0  card exits upward ── */
       {const p=eIn(seg(raw,.95,1),2);
-        if(p>0&&cardRef.current) cardRef.current.style.transform=`translateY(${lerp(0,-(vh()+300),p)}px)`;}
+        if(p>0&&cardRef.current) cardRef.current.style.transform=`translateY(${lerp(0,-(vh()+300),p)}px) translateZ(0)`;}
 
       /* ── HEADER slides down once animation is done (raw >= 0.97) ── */
       {const p=eOut(seg(raw,.97,1),3);
@@ -663,23 +823,43 @@ export default function Hero({
         <div className="ch-grain" aria-hidden/>
         <div ref={gridRef} className="ch-grid" style={{opacity:.5}} aria-hidden/>
 
+        {/* ── GLOBAL PREMIUM BACKGROUND — visible across ALL sections ── */}
+        <div className="ch-global-bg" aria-hidden>
+          <div className="ch-global-beam"/>
+          <div className="ch-global-aurora-1"/>
+          <div className="ch-global-aurora-2"/>
+          <div className="ch-global-aurora-3"/>
+          <div className="ch-global-grid"/>
+          <div className="ch-global-shimmer"/>
+          <div className="ch-global-particle"/>
+          <div className="ch-global-particle"/>
+          <div className="ch-global-particle"/>
+          <div className="ch-global-particle"/>
+          <div className="ch-global-particle"/>
+          <div className="ch-global-particle"/>
+          <div className="ch-global-particle"/>
+          <div className="ch-global-particle"/>
+        </div>
+        <div className="ch-global-vignette" aria-hidden/>
+
         {/* ─── HERO TEXT ─── */}
         <div ref={heroRef} className="absolute z-10 flex flex-col items-center justify-center text-center w-screen px-4 pointer-events-none">
           <h1 ref={t1Ref} className="ch-tag1 mb-1" style={{visibility:"hidden"}}>{tagline1}</h1>
           <h1 ref={t2Ref} className="ch-tag2">{tagline2}</h1>
         </div>
 
-        {/* ─── CTA ─── */}
+        {/* ─── GET THE APP ─── */}
         <div ref={ctaRef} className="ch-cta-wrap absolute z-10 flex flex-col items-center justify-center text-center w-screen px-6" style={{visibility:"hidden"}}>
-          <h2 className="ch-cta-h">{ctaHeading}</h2>
-          <p className="ch-cta-desc" style={{color:"rgba(100,200,180,0.5)",fontSize:"clamp(0.95rem,1.8vw,1.2rem)",marginBottom:"3rem",maxWidth:480,lineHeight:1.72,fontWeight:300}}>
+
+          <h2 className="ch-cta-h" style={{position:"relative",zIndex:2}}>{ctaHeading}</h2>
+          <p className="ch-cta-desc" style={{position:"relative",zIndex:2,color:"rgba(100,200,180,0.5)",fontSize:"clamp(0.95rem,1.9vw,1.2rem)",marginBottom:"3rem",maxWidth:480,lineHeight:1.72,fontWeight:400}}>
             {ctaDescription}
           </p>
-          <div className="ch-cta-buttons" style={{display:"flex",flexWrap:"wrap",gap:"1.5rem",justifyContent:"center",pointerEvents:"auto"}}>
+          <div className="ch-cta-buttons" style={{position:"relative",zIndex:2,display:"flex",flexWrap:"wrap",gap:"1.5rem",justifyContent:"center",pointerEvents:"auto"}}>
             <button className="ch-btn-a">
               <svg width="28" height="28" fill="currentColor" viewBox="0 0 384 512"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
               <div style={{textAlign:"left"}}>
-                <div style={{fontSize:10,fontWeight:700,letterSpacing:"0.1em",textTransform:"uppercase",color:"rgba(15,23,42,0.5)",lineHeight:1,marginBottom:3}}>Download on the</div>
+                <div style={{fontSize:10,fontWeight:900,letterSpacing:"0.1em",textTransform:"uppercase",color:"rgba(15,23,42,0.7)",lineHeight:1,marginBottom:3}}>Download on the</div>
                 <div style={{fontSize:"1.15rem",fontWeight:700,lineHeight:1,letterSpacing:"-0.02em"}}>App Store</div>
               </div>
             </button>
@@ -705,9 +885,9 @@ export default function Hero({
             padding:"clamp(1.5rem,3vw,3rem) clamp(1.5rem,3.5vw,3.5rem)",
           }}>
 
-            {/* ── COL 1: Accountability text ── */}
+            {/* ── COL 1: Cut, Color, Care text ── */}
             <div ref={leftRef} className="ch-col-text" style={{display:"flex",flexDirection:"column",justifyContent:"center",opacity:0}}>
-              <h3 style={{fontFamily:"'Syne',sans-serif",fontSize:"clamp(1.1rem,1.85vw,2rem)",fontWeight:700,letterSpacing:"-0.02em",color:"#fff",lineHeight:1.2,marginBottom:"clamp(0.6rem,1.2vw,1.2rem)"}}>
+              <h3 style={{fontFamily:"'Syne',sans-serif",fontSize:"clamp(1.1rem,1.95vw,2rem)",fontWeight:800,letterSpacing:"-0.02em",color:"#fff",lineHeight:1.2,marginBottom:"clamp(0.6rem,1.2vw,1.2rem)"}}>
                 {cardHeading}
               </h3>
               <p style={{color:"rgba(100,200,180,0.6)",fontSize:"clamp(0.78rem,1vw,1rem)",lineHeight:1.75,fontWeight:300}}>
@@ -718,12 +898,12 @@ export default function Hero({
             {/* ── COL 2: iPhone mockup ── */}
             <div ref={phoneWrapRef} className="ch-col-phone" style={{display:"flex",alignItems:"center",justifyContent:"center",visibility:"hidden",perspective:"1000px"}}>
 
-              {/* Outer container — fixed 280×580 to match original exactly */}
-              <div className="ch-phone-outer" style={{position:"relative",width:280,height:580,flexShrink:0}}>
+              {/* Outer container — fixed 320×600 to match original exactly */}
+              <div className="ch-phone-outer" style={{position:"relative",width:320,height:600,flexShrink:0}}>
 
                 {/* Bezel */}
                 <div ref={phoneRef} className="ch-bezel" style={{
-                  width:280,height:580,borderRadius:"3rem",
+                  width:320,height:600,borderRadius:"3rem",
                   position:"relative",transformStyle:"preserve-3d",
                   transition:"transform 1.2s cubic-bezier(0.25,1,0.5,1)",
                 }}>
@@ -748,12 +928,9 @@ export default function Hero({
                     <div style={{
                       position:"absolute",top:5,left:"50%",transform:"translateX(-50%)",
                       width:100,height:28,background:"#000",borderRadius:999,
-                      zIndex:50,display:"flex",alignItems:"center",justifyContent:"flex-end",
-                      paddingRight:12,
+                      zIndex:50,
                       boxShadow:"inset 0 -1px 2px rgba(255,255,255,0.08)",
-                    }}>
-                      <div className="ch-dot" style={{width:6,height:6,borderRadius:"50%",background:"#22c55e",boxShadow:"0 0 8px rgba(34,197,94,0.8)"}}/>
-                    </div>
+                    }}/>
 
                     {/* ── APP CONTENT ──*/}
                     <img
@@ -773,40 +950,6 @@ export default function Hero({
                   {/* end screen */}
                 </div>
                 {/* end bezel */}
-
-                {/* Badge 1 — top-left outside bezel */}
-                <div ref={badge1Ref} className="ch-badge ch-badge-1" style={{
-                  position:"absolute",top:"12%",left:-88,
-                  display:"flex",alignItems:"center",
-                  padding:"12px 16px",gap:12,zIndex:30,
-                  minWidth:190,opacity:0,
-                }}>
-                  <div style={{width:36,height:36,borderRadius:"50%",flexShrink:0,
-                    background:"linear-gradient(135deg,rgba(8,63,63,0.3),rgba(4,30,30,0.05))",
-                    border:"1px solid rgba(100,200,180,0.25)",
-                    display:"flex",alignItems:"center",justifyContent:"center",fontSize:17}}>🔥</div>
-                  <div>
-                    <p style={{fontSize:13,fontWeight:700,color:"#fff",lineHeight:1.3,margin:0}}>1 Year Streak</p>
-                    <p style={{fontSize:11,color:"rgba(100,200,180,0.5)",fontWeight:500,margin:0}}>Milestone unlocked</p>
-                  </div>
-                </div>
-
-                {/* Badge 2 — bottom-right outside bezel */}
-                <div ref={badge2Ref} className="ch-badge ch-badge-2" style={{
-                  position:"absolute",bottom:"16%",right:-88,
-                  display:"flex",alignItems:"center",
-                  padding:"12px 16px",gap:12,zIndex:30,
-                  minWidth:190,opacity:0,
-                }}>
-                  <div style={{width:36,height:36,borderRadius:"50%",flexShrink:0,
-                    background:"linear-gradient(135deg,rgba(8,63,63,0.3),rgba(4,20,20,0.05))",
-                    border:"1px solid rgba(100,200,180,0.25)",
-                    display:"flex",alignItems:"center",justifyContent:"center",fontSize:17}}>🤝</div>
-                  <div>
-                    <p style={{fontSize:13,fontWeight:700,color:"#fff",lineHeight:1.3,margin:0}}>Sponsor Update</p>
-                    <p style={{fontSize:11,color:"rgba(100,200,180,0.5)",fontWeight:500,margin:0}}>Shared successfully</p>
-                  </div>
-                </div>
 
               </div>
               {/* end 280×580 wrapper */}
@@ -833,7 +976,7 @@ export default function Hero({
           <img
             src={Logo}
             alt="Felbo"
-            style={{height:42,width:"auto",objectFit:"contain",display:"block"}}
+            style={{height:48,width:"auto",objectFit:"contain",display:"block"}}
           />
           <button className="ch-mobile-close" onClick={()=>setMobileOpen(false)}>✕</button>
         </div>
@@ -847,13 +990,21 @@ export default function Hero({
                 const heroEl=document.getElementById("hero");
                 if(heroEl) heroEl.scrollIntoView({behavior:"smooth"});
               }
-              if(item==="Feature"){
+              if(item==="Service"){
                 const serviceEl=document.getElementById("service");
                 if(serviceEl) serviceEl.scrollIntoView({behavior:"smooth"});
+              }
+              if(item==="About"){
+                const aboutEl=document.getElementById("about");
+                if(aboutEl) aboutEl.scrollIntoView({behavior:"smooth"});
               }
               if(item==="Download"){
                 const downloadEl=document.getElementById("download");
                 if(downloadEl) downloadEl.scrollIntoView({behavior:"smooth"});
+              }
+              if(item==="Contact"){
+                const contactEl=document.getElementById("contact");
+                if(contactEl) contactEl.scrollIntoView({behavior:"smooth"});
               }
             }}>
             {item}
@@ -880,11 +1031,23 @@ export default function Hero({
         }}
       >
         {/* ── LEFT: Logo image ── */}
-        <a href="#" onClick={e=>e.preventDefault()} style={{display:"flex",alignItems:"center",textDecoration:"none",flexShrink:0}}>
+        <a
+          href="#"
+          onClick={(e) => e.preventDefault()}
+          className="flex items-center no-underline shrink-0"
+        >
           <img
             src={Logo}
             alt="Felbo"
-            style={{height:42,width:"auto",objectFit:"contain",display:"block"}}
+            className="
+              h-[49px] w-auto object-contain block 
+              border border-white/25 rounded-[10px]
+              transition-all duration-300 ease-out
+              hover:bg-white/10
+              hover:border-[rgba(0,210,179,0.28)]
+              hover:shadow-[0_4px_20px_rgba(0,0,0,0.4),0_0_0_1px_rgba(0,210,180,0.15),inset_0_1px_1px_rgba(255,255,255,0.12)]
+              hover:-translate-y-[2px]
+              hover:will-change-transform"
           />
         </a>
 
@@ -903,13 +1066,21 @@ export default function Hero({
                     const heroEl=document.getElementById("hero");
                     if(heroEl) heroEl.scrollIntoView({behavior:"smooth"});
                   }
-                  if(item==="Feature"){
+                  if(item==="Service"){
                     const serviceEl=document.getElementById("service");
                     if(serviceEl) serviceEl.scrollIntoView({behavior:"smooth"});
+                  }
+                  if(item==="About"){
+                    const aboutEl=document.getElementById("about");
+                    if(aboutEl) aboutEl.scrollIntoView({behavior:"smooth"});
                   }
                   if(item==="Download"){
                     const downloadEl=document.getElementById("download");
                     if(downloadEl) downloadEl.scrollIntoView({behavior:"smooth"});
+                  }
+                  if(item==="Contact"){
+                    const contactEl=document.getElementById("contact");
+                    if(contactEl) contactEl.scrollIntoView({behavior:"smooth"});
                   }
                 }}
                 className={`ch-nav-link${activeLink===item?" ch-active":""}`}
@@ -921,7 +1092,7 @@ export default function Hero({
           </div>
         </div>
 
-        {/* ── RIGHT: Talk to Us CTA + mobile hamburger ── */}
+        {/* ── RIGHT: Get the App + mobile hamburger ── */}
         <div style={{display:"flex",alignItems:"center",gap:10}}>
           <button className="ch-nav-cta">
             Get the App

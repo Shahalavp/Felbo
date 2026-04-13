@@ -39,9 +39,10 @@ function buildHeadingLetters(container, text) {
     } else {
       span.style.cssText = `
         display:inline-block;
+        font-family:'Syne',sans-serif;
         font-size:clamp(1.8rem,4.5vw,4rem);
         font-weight:800;letter-spacing:-0.04em;line-height:1.1;
-        text-transform:uppercase;opacity:0;
+        opacity:0;
         transform:translateY(70px) rotateX(-45deg);
         will-change:transform,opacity;
         background:linear-gradient(180deg,#ffffff 0%,rgba(255,255,255,0.38) 100%);
@@ -103,7 +104,7 @@ function animCounter(el, target, fmt, delay) {
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function About({
-  heading      = "ABOUT US",
+  heading      = "About Us",
   subText      = "Modern grooming, perfected by professionals.",
   description  = "At Felbo, we believe grooming is more than a routine—it’s an experience. Our expert stylists bring together precision, creativity, and care to create looks that reflect your style while ensuring comfort and consistency in every visit.",
   ctaLabel     = "Book a Session",
@@ -336,7 +337,7 @@ export default function About({
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: "80px 1.5rem",
+        padding: "clamp(60px,10vh,80px) clamp(1rem,5vw,1.5rem)",
         fontFamily: "'Syne', sans-serif",
         boxSizing: "border-box",
         overflow: "hidden",
@@ -386,7 +387,7 @@ export default function About({
           position:relative;
           overflow:hidden;
           width:100%;
-          max-width:880px;
+          max-width:1060px;
         }
 
         /* ── Mouse sheen — exact .ch-sheen from Hero.jsx ── */
@@ -494,9 +495,15 @@ export default function About({
 
         /* ── Card inner grid responsive ── */
         @media (max-width:640px) {
-          .ab-card-grid { grid-template-columns:1fr !important; }
+          .ab-card-grid {
+            grid-template-columns:1fr !important;
+            gap:0.75rem !important;
+            padding:32px 24px !important;
+          }
           .ab-corner    { width:40px;height:40px; }
-          .ab-card      { border-radius:28px; }
+          .ab-card      { border-radius:28px; margin-top:1.8rem !important; }
+          .ab-stat-num  { font-size:clamp(1.4rem,7vw,2rem); }
+          .ab-mobile-divider { display:block !important; margin:0 auto; }
         }
       `}</style>
 
@@ -563,8 +570,8 @@ export default function About({
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            gap: "clamp(1.5rem,3vw,3rem)",
-            padding: "clamp(44px,5vw,68px)",
+            gap: "clamp(1.5rem,4vw,4rem)",
+            padding: "clamp(44px,6vw,88px)",
             position: "relative", zIndex: 1,
             alignItems: "center",
           }}
@@ -576,31 +583,33 @@ export default function About({
             {/* Heading line — mirrors Hero leftRef card heading */}
             <p style={{
               fontFamily: "'Syne',sans-serif",
-              fontSize: "clamp(1.1rem,2vw,1.65rem)",
-              fontWeight: 700,
-              letterSpacing: "-0.025em",
+              fontSize: "clamp(1.65rem,5.5vw,2.2rem)",
+              fontWeight: 800,
               color: "#fff",
-              lineHeight: 1.2,
-              margin: "0 0 28px",
+              lineHeight: 1.29,
+              margin: "0 0 8px",
             }}>
               Modern grooming, perfected by professionals.
             </p>
             
-            {/* Ghost number — exact .ss-num from Service.jsx */}
-            <div style={{ position: "relative", height: 80, marginTop: 8, overflow: "hidden" }}>
-              <span className="ab-ghost-num">2008</span>
-            </div>
           </div>
 
           {/* ── RIGHT: Description + CTA ── */}
-          <div ref={descBlockRef} style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          <div ref={descBlockRef} style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center" }}>
+            <div style={{
+              width: "48px",
+              height: "1px",
+              background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent)",
+              display: "none",
+            }} className="ab-mobile-divider" />
             <p style={{
               fontFamily: "'DM Sans',sans-serif",
-              fontSize: "clamp(0.84rem,1.15vw,0.98rem)",
-              fontWeight: 300,
+              fontSize: "clamp(0.88rem,5.2vw,0.98rem)",
+              fontWeight: 900,
               lineHeight: 1.85,
-              color: "rgba(255,255,255,0.48)",
+              color: "rgba(255,255,255,0.55)",
               margin: 0,
+              textAlign: "center",
             }}>
               {description}
             </p>
